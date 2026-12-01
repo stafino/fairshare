@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fairshare — Vaša objednávka</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cobalt: #1D2089; --cobalt-pale: rgba(29,32,137,0.07);
+      --gold: #E9A020; --coral: #D45F7A;
+      --ink: #1C1B2E; --ink-muted: #5B5A78;
+      --surface: #F5F6FB; --border: rgba(29,32,137,0.14);
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+      --r: 8px; --r-lg: 16px; --edge: clamp(20px, 5vw, 48px);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); color: var(--ink); background: var(--surface); min-height: 100svh; display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+
+    .page-header {
+      padding: 20px var(--edge);
+      background: white; border-bottom: 1px solid var(--border);
+    }
+    .page-logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--serif); font-size: 1.375rem; color: var(--cobalt);
+    }
+    .page-logo svg { width: 32px; height: 32px; }
+
+    .page-main {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: clamp(32px, 6vw, 80px) var(--edge);
+    }
+    .card {
+      background: white; border-radius: var(--r-lg);
+      padding: clamp(32px, 5vw, 56px);
+      max-width: 560px; width: 100%;
+      box-shadow: 0 2px 24px rgba(29,32,137,0.07);
+    }
+
+    .status-icon { font-size: 2.5rem; margin-bottom: 20px; }
+    .card-title {
+      font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 400; color: var(--cobalt); margin-bottom: 12px;
+    }
+    .card-body {
+      font-size: 0.9375rem; color: var(--ink-muted);
+      line-height: 1.65; margin-bottom: 28px; font-weight: 300;
+    }
+
+    .book-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .book-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 16px;
+      background: var(--surface); border-radius: var(--r);
+      border: 1px solid var(--border);
+    }
+    .book-item-name {
+      font-family: var(--serif); font-size: 1rem;
+      color: var(--ink); font-weight: 500;
+    }
+    .book-item-fmt {
+      font-size: 0.8125rem; color: var(--ink-muted); font-weight: 300;
+    }
+    .btn-download {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 16px; border-radius: 100px;
+      background: var(--cobalt); color: white;
+      font-size: 0.875rem; font-weight: 500;
+      white-space: nowrap; flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .btn-download:hover { background: #15186E; }
+    .btn-download svg { width: 15px; height: 15px; }
+    .btn-download.loading { opacity: 0.6; pointer-events: none; }
+
+    .physical-notice {
+      padding: 14px 16px; border-radius: var(--r);
+      background: var(--cobalt-pale);
+      border: 1px solid var(--border);
+      font-size: 0.875rem; color: var(--ink-muted); line-height: 1.6;
+    }
+    .physical-notice strong { color: var(--cobalt); }
+
+    .btn-home {
+      display: inline-block; margin-top: 20px;
+      font-size: 0.875rem; color: var(--ink-muted);
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+
+    /* Loading state */
+    .loading-state { text-align: center; padding: 48px 0; color: var(--ink-muted); }
+    .spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid var(--border); border-top-color: var(--cobalt);
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; border-top-color: var(--cobalt); }
+    }
+
+    /* Error state */
+    .error-state { text-align: center; padding: 24px 0; }
+    .error-state .card-title { color: var(--coral); }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="/" class="page-logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" stroke="#1D2089" stroke-width="2"/>
+        <path d="M24 2 A22 22 0 0 1 46 24 L34 24 A10 10 0 0 0 24 14 Z" fill="#E9A020"/>
+        <path d="M46 24 A22 22 0 0 1 24 46 L24 34 A10 10 0 0 0 34 24 Z" fill="#D45F7A"/>
+        <path d="M24 46 A22 22 0 0 1 2 24 L14 24 A10 10 0 0 0 24 34 Z" fill="#A8D4E6"/>
+        <path d="M2 24 A22 22 0 0 1 24 2 L24 14 A10 10 0 0 0 14 24 Z" fill="#6B9ED4"/>
+        <circle cx="24" cy="24" r="10" fill="white" stroke="#1D2089" stroke-width="1.5"/>
+      </svg>
+      Fairshare
+    </a>
+  </header>
+
+  <main class="page-main">
+    <div class="card" id="card">
+      <div class="loading-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Overujeme platbu…</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function init() {
+      const params = new URLSearchParams(location.search);
+      const sessionId = params.get('session_id');
+      const card = document.getElementById('card');
+
+      if (!sessionId) {
+        renderError('Chýbajúci parameter.', card);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/order-status?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          renderError(data.error || 'Nepodarilo sa overiť objednávku.', card);
+          return;
+        }
+
+        renderSuccess(data, card);
+      } catch {
+        renderError('Nastala sieťová chyba.', card);
+      }
+    }
+
+    function renderSuccess({ items, customerName, pickup }, card) {
+      const digitalItems = items.filter(i => i.fmt === 'Digitálna');
+      const physicalItems = items.filter(i => i.fmt === 'Tlačená');
+
+      let html = `
+        <div class="status-icon" aria-hidden="true">✓</div>
+        <h1 class="card-title">Platba prebehla úspešne</h1>
+        <p class="card-body">Ďakujeme, ${customerName}! Potvrdenie sme odoslali na váš e-mail.</p>
+      `;
+
+      if (digitalItems.length) {
+        html += `<div class="book-list" id="book-list">`;
+        digitalItems.forEach(item => {
+          const slug = encodeURIComponent(item.book);
+          html += `
+            <div class="book-item">
+              <div>
+                <div class="book-item-name">${item.book}</div>
+                <div class="book-item-fmt">Digitálna verzia</div>
+              </div>
+              <a class="btn-download" href="/api/download?session_id=${encodeURIComponent(new URLSearchParams(location.search).get('session_id'))}&book=${slug}" download>
+                <svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="7.5" y1="1" x2="7.5" y2="10"/>
+                  <polyline points="4,7 7.5,10.5 11,7"/>
+                  <line x1="1" y1="14" x2="14" y2="14"/>
+                </svg>
+                Stiahnuť
+              </a>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (physicalItems.length && pickup) {
+        const bookNames = physicalItems.map(i => i.book).join(', ');
+        html += `
+          <div class="physical-notice">
+            <strong>Tlačené knihy:</strong> ${bookNames}<br>
+            Doručíme na výdajné miesto <strong>${pickup.name}</strong>, ${pickup.street}, ${pickup.city} do 5 pracovných dní.
+          </div>`;
+      }
+
+      html += `<a href="/" class="btn-home">← Späť na Fairshare</a>`;
+      card.innerHTML = html;
+    }
+
+    function renderError(message, card) {
+      card.innerHTML = `
+        <div class="error-state">
+          <h1 class="card-title">Nastala chyba</h1>
+          <p class="card-body">${message}</p>
+          <a href="/" class="btn-home">← Späť na Fairshare</a>
+        </div>`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "fairshare",
+  "version": "1.0.0",
+  "description": "A book website for my sister",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stafino/fairshare.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/stafino/fairshare/issues"
+  },
+  "homepage": "https://github.com/stafino/fairshare#readme",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "resend": "^6.41.0",
+    "stripe": "^23.2.0"
+  }
+}
