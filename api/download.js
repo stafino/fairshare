@@ -30,8 +30,10 @@ module.exports = async (req, res) => {
     return res.status(403).json({ error: 'Book not in this order' });
   }
 
-  // Map book name to blob filename (slugify)
+  // Map book name to blob filename — normalize Slovak diacritics before slugifying
+  const DIACRITICS = { á:'a',ä:'a',č:'c',ď:'d',é:'e',í:'i',ĺ:'l',ľ:'l',ň:'n',ó:'o',ô:'o',ŕ:'r',š:'s',ť:'t',ú:'u',ů:'u',ý:'y',ž:'z' };
   const slug = book.toLowerCase()
+    .split('').map(c => DIACRITICS[c] || c).join('')
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
     .replace(/-+/g, '-');
