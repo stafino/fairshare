@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ochrana osobných údajov — Fairshare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cobalt: #1D2089; --cobalt-pale: rgba(29,32,137,0.07);
+      --ink: #1C1B2E; --ink-muted: #5B5A78;
+      --surface: #F5F6FB; --border: rgba(29,32,137,0.14);
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+      --r-lg: 16px; --edge: clamp(20px, 5vw, 48px);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); color: var(--ink); background: var(--surface); line-height: 1.6; }
+    a { color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+
+    .page-header {
+      padding: 20px var(--edge);
+      background: white; border-bottom: 1px solid var(--border);
+    }
+    .page-logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--serif); font-size: 1.375rem; color: var(--cobalt);
+      text-decoration: none;
+    }
+    .page-logo svg { width: 32px; height: 32px; }
+
+    .page-main {
+      max-width: 740px; margin: 0 auto;
+      padding: clamp(32px, 5vw, 64px) var(--edge);
+    }
+
+    .doc-title {
+      font-family: var(--serif); font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 400; color: var(--cobalt);
+      margin-bottom: 8px; line-height: 1.1;
+    }
+    .doc-updated {
+      font-size: 0.875rem; color: var(--ink-muted); font-weight: 300;
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-family: var(--serif); font-size: 1.25rem; font-weight: 500;
+      color: var(--cobalt); margin: 36px 0 12px;
+    }
+    p { font-size: 0.9375rem; font-weight: 300; color: var(--ink-muted); margin-bottom: 14px; }
+    p strong { font-weight: 500; color: var(--ink); }
+    ul { margin: 10px 0 14px 20px; }
+    li { font-size: 0.9375rem; font-weight: 300; color: var(--ink-muted); margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-size: 0.875rem; }
+    th { background: var(--cobalt-pale); font-weight: 500; color: var(--ink); }
+    td { font-weight: 300; color: var(--ink-muted); }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.875rem; color: var(--ink-muted); text-decoration: none;
+      margin-top: 48px;
+    }
+    .back-link:hover { color: var(--cobalt); }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="/" class="page-logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" stroke="#1D2089" stroke-width="2"/>
+        <path d="M24 2 A22 22 0 0 1 46 24 L34 24 A10 10 0 0 0 24 14 Z" fill="#E9A020"/>
+        <path d="M46 24 A22 22 0 0 1 24 46 L24 34 A10 10 0 0 0 34 24 Z" fill="#D45F7A"/>
+        <path d="M24 46 A22 22 0 0 1 2 24 L14 24 A10 10 0 0 0 24 34 Z" fill="#A8D4E6"/>
+        <path d="M2 24 A22 22 0 0 1 24 2 L24 14 A10 10 0 0 0 14 24 Z" fill="#6B9ED4"/>
+        <circle cx="24" cy="24" r="10" fill="white" stroke="#1D2089" stroke-width="1.5"/>
+      </svg>
+      Fairshare
+    </a>
+  </header>
+
+  <main class="page-main">
+
+    <h1 class="doc-title">Ochrana osobných údajov</h1>
+    <p class="doc-updated">Platné od 1. januára 2025</p>
+
+    <h2>1. Prevádzkovateľ</h2>
+    <p>
+      <strong>Beáta Dyballa</strong><br>
+      IČO: <em>[doplniť]</em><br>
+      E-mail: <a href="mailto:kontakt@fairshare.sk">kontakt@fairshare.sk</a>
+    </p>
+    <p>Ako prevádzkovateľ spracúvame vaše osobné údaje v súlade s nariadením GDPR (EÚ) 2016/679 a zákonom č. 18/2018 Z. z. o ochrane osobných údajov.</p>
+
+    <h2>2. Aké údaje zbierame a prečo</h2>
+    <table>
+      <tr>
+        <th>Údaje</th>
+        <th>Účel</th>
+        <th>Právny základ</th>
+        <th>Doba uchovávania</th>
+      </tr>
+      <tr>
+        <td>Meno, priezvisko, e-mail</td>
+        <td>Vybavenie objednávky, zaslanie kníh alebo odkazu na stiahnutie</td>
+        <td>Plnenie zmluvy (čl. 6 ods. 1 písm. b) GDPR)</td>
+        <td>5 rokov od objednávky</td>
+      </tr>
+      <tr>
+        <td>Výdajné miesto Packeta (pre tlačené knihy)</td>
+        <td>Doručenie tlačenej knihy</td>
+        <td>Plnenie zmluvy (čl. 6 ods. 1 písm. b) GDPR)</td>
+        <td>5 rokov od objednávky</td>
+      </tr>
+      <tr>
+        <td>Platobné údaje</td>
+        <td>Spracovanie platby</td>
+        <td>Plnenie zmluvy — spracúva výhradne Stripe, my k nim nemáme prístup</td>
+        <td>Podľa podmienok Stripe</td>
+      </tr>
+    </table>
+    <p>Cookies nepoužívame na žiadne sledovacie ani analytické účely. Košík je uložený výhradne vo vašom prehliadači (localStorage) a neopúšťa vaše zariadenie.</p>
+
+    <h2>3. Príjemcovia a sprostredkovatelia</h2>
+    <p>Vaše údaje zdieľame iba s nasledujúcimi sprostredkovateľmi, ktorí sú zmluvne zaviazaní k ich ochrane:</p>
+    <ul>
+      <li><strong>Stripe, Inc.</strong> — spracovanie platby (USA; štandardné zmluvné doložky)</li>
+      <li><strong>Resend, Inc.</strong> — odosielanie e-mailov (USA; štandardné zmluvné doložky)</li>
+      <li><strong>Zásilkovna s.r.o. (Packeta)</strong> — doručenie tlačených kníh (SK/CZ)</li>
+      <li><strong>Vercel, Inc.</strong> — hosting webovej stránky (USA; štandardné zmluvné doložky)</li>
+    </ul>
+
+    <h2>4. Vaše práva</h2>
+    <p>Podľa GDPR máte právo:</p>
+    <ul>
+      <li><strong>na prístup</strong> — vedieť, aké údaje o vás spracúvame</li>
+      <li><strong>na opravu</strong> — ak sú vaše údaje nesprávne alebo neúplné</li>
+      <li><strong>na vymazanie</strong> — ak pominie účel spracovania a neexistuje iný právny základ</li>
+      <li><strong>na obmedzenie spracúvania</strong> — v prípadoch stanovených GDPR</li>
+      <li><strong>na prenosnosť</strong> — dostať svoje údaje v strojovo čitateľnom formáte</li>
+      <li><strong>namietať</strong> — proti spracúvaniu na základe oprávneného záujmu</li>
+    </ul>
+    <p>Žiadosť pošlite na <a href="mailto:kontakt@fairshare.sk">kontakt@fairshare.sk</a>. Odpovieme do 30 dní.</p>
+    <p>Máte tiež právo podať sťažnosť na <strong>Úrad na ochranu osobných údajov SR</strong> (<a href="https://www.dataprotection.gov.sk" target="_blank" rel="noopener">dataprotection.gov.sk</a>).</p>
+
+    <h2>5. Bezpečnosť</h2>
+    <p>Stránka je prístupná výhradne cez HTTPS. Platby spracúva Stripe, ktorý je certifikovaný podľa PCI DSS Level 1. Heslá ani čísla kariet neukladáme.</p>
+
+    <h2>6. Zmeny</h2>
+    <p>O prípadných zmenách vás informujeme e-mailom alebo aktualizáciou dátumu vyššie.</p>
+
+    <a href="/" class="back-link">← Späť na Fairshare</a>
+
+  </main>
+
+</body>
+</html>

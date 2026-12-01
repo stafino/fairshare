@@ -52,6 +52,9 @@ module.exports = async (req, res) => {
     await soap.createPacketaShipment({ customerName, email, physicalItems, pickup, orderId: session.id });
   }
 
+  // Notify Beáta of every order
+  await notifyOwner({ email, customerName, items, pickup, session });
+
   res.status(200).json({ received: true });
 };
 
@@ -74,6 +77,39 @@ async function sendDigitalEmail({ email, customerName, digitalItems, session }) 
       <ul>${downloadLinks}</ul>
       <p>Odkazy sú platné 7 dní.</p>
       <p>S pozdravom,<br>Beáta Dyballa — Fairshare</p>
+    `,
+  });
+}
+
+async function notifyOwner({ email, customerName, items, pickup, session }) {
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const total = items.reduce((s, i) => s + i.price, 0);
+  const itemRows = items.map(i =>
+    `<tr><td style="padding:6px 10px;border:1px solid #e0e0f0">${i.book}</td><td style="padding:6px 10px;border:1px solid #e0e0f0">${i.fmt}</td><td style="padding:6px 10px;border:1px solid #e0e0f0">${(i.price / 100).toFixed(2)} €</td></tr>`
+  ).join('');
+
+  const pickupHtml = pickup
+    ? `<p><strong>Výdajné miesto:</strong> ${pickup.name}, ${pickup.street}, ${pickup.city}</p>`
+    : '';
+
+  await resend.emails.send({
+    from: 'Fairshare <objednavky@fairshare.sk>',
+    to: 'dyballa.beata@gmail.com',
+    subject: `Nová objednávka — ${customerName} (${(total / 100).toFixed(2)} €)`,
+    html: `
+      <p>Nová objednávka bola zaplatená.</p>
+      <p><strong>Zákazník:</strong> ${customerName} &lt;${email}&gt;</p>
+      <table style="border-collapse:collapse;width:100%;margin:12px 0">
+        <tr style="background:#f0f1fa">
+          <th style="padding:6px 10px;border:1px solid #e0e0f0;text-align:left">Kniha</th>
+          <th style="padding:6px 10px;border:1px solid #e0e0f0;text-align:left">Formát</th>
+          <th style="padding:6px 10px;border:1px solid #e0e0f0;text-align:left">Cena</th>
+        </tr>
+        ${itemRows}
+      </table>
+      <p><strong>Spolu:</strong> ${(total / 100).toFixed(2)} €</p>
+      ${pickupHtml}
+      <p style="color:#888;font-size:12px">Session ID: ${session.id}</p>
     `,
   });
 }
