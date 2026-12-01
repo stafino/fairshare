@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fairshare — Knihy pre celú rodinu</title>
+  <meta name="description" content="Rodičovské denníky a rodinné hry od Beáty Dyballovej. Objednajte v digitálnej alebo tlačenej verzii.">
+  <meta property="og:title" content="Fairshare — Knihy pre celú rodinu">
+  <meta property="og:description" content="Rodičovské denníky a rodinné hry od Beáty Dyballovej.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ─────────────────────────────────────────── */
+    :root {
+      --cobalt:      #1D2089;
+      --cobalt-dk:   #15186E;
+      --cobalt-pale: rgba(29, 32, 137, 0.07);
+      --sky:         #A8D4E6;
+      --sky-lt:      #D6EEF7;
+      --gold:        #E9A020;
+      --coral:       #D45F7A;
+      --white:       #FFFFFF;
+      --ink:         #1C1B2E;
+      --ink-muted:   #5B5A78;
+      --surface:     #F5F6FB;
+      --border:      rgba(29, 32, 137, 0.14);
+
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'DM Sans', system-ui, sans-serif;
+
+      --r:    8px;
+      --r-lg: 16px;
+      --r-pill: 100px;
+
+      --edge: clamp(20px, 5vw, 64px);
+      --max:  1240px;
+      --gap:  clamp(14px, 2.5vw, 28px);
+    }
+
+    /* ── Reset ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--sans); color: var(--ink); background: var(--white); line-height: 1.55; }
+    img  { display: block; max-width: 100%; }
+    a    { color: inherit; text-decoration: none; }
+    button, input { cursor: pointer; font: inherit; }
+    button { border: none; background: none; }
+    ul, ol { list-style: none; }
+
+    /* ── Focus ───────────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    /* ── Skip link ───────────────────────────────────────── */
+    .skip {
+      position: absolute; top: -100px; left: var(--edge);
+      background: var(--cobalt); color: var(--white);
+      padding: 8px 18px; border-radius: var(--r);
+      font-size: 0.875rem; z-index: 200;
+    }
+    .skip:focus { top: 16px; }
+
+    /* ── Nav ─────────────────────────────────────────────── */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px var(--edge);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--serif); font-size: 1.5rem; font-weight: 400;
+      color: var(--cobalt); letter-spacing: -0.01em;
+    }
+    .nav-logo svg { width: 34px; height: 34px; flex-shrink: 0; }
+    .nav-links {
+      display: flex; gap: 36px; align-items: center;
+    }
+    .nav-links a {
+      font-size: 0.9375rem; font-weight: 400; color: var(--ink-muted);
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--cobalt); }
+
+    /* ── Hero ────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex; align-items: center;
+      padding: clamp(100px, 14vh, 140px) var(--edge) clamp(60px, 8vh, 100px);
+      overflow: hidden;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 560px;
+    }
+    .hero-byline {
+      font-family: var(--serif); font-style: italic;
+      font-size: 1.125rem; font-weight: 300;
+      color: var(--ink-muted); margin-bottom: 22px;
+    }
+    .hero-title {
+      font-family: var(--serif); font-weight: 300;
+      font-size: clamp(3.25rem, 6.5vw, 5.75rem);
+      line-height: 1.0; letter-spacing: -0.025em;
+      color: var(--cobalt); margin-bottom: 28px;
+    }
+    .hero-title em { font-style: italic; }
+    .hero-body {
+      font-size: clamp(1rem, 1.4vw, 1.1875rem); font-weight: 300;
+      color: var(--ink-muted); line-height: 1.7;
+      max-width: 42ch; margin-bottom: 42px;
+    }
+    .hero-cta {
+      display: inline-block;
+      background: var(--cobalt); color: var(--white);
+      padding: 14px 30px; border-radius: var(--r-pill);
+      font-size: 1rem; font-weight: 500;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .hero-cta:hover { background: var(--cobalt-dk); }
+    .hero-cta:active { transform: scale(0.97); }
+
+    /* Blob visual */
+    .hero-visual {
+      position: absolute;
+      right: -4vw; top: 0; bottom: 0;
+      width: min(62vw, 780px);
+      pointer-events: none;
+      display: flex; align-items: center;
+    }
+    .hero-visual svg {
+      width: 100%; height: 100%;
+    }
+
+    /* ── Section base ────────────────────────────────────── */
+    .section {
+      padding: clamp(60px, 8vw, 96px) var(--edge);
+    }
+    .section-header { margin-bottom: clamp(36px, 5vw, 56px); }
+    .section-heading {
+      font-family: var(--serif); font-weight: 300;
+      font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+      color: var(--cobalt); line-height: 1.1; margin-bottom: 10px;
+    }
+    .section-sub {
+      font-size: 1rem; font-weight: 300;
+      color: var(--ink-muted); max-width: 60ch; line-height: 1.65;
+    }
+
+    /* ── Books ───────────────────────────────────────────── */
+    .books { background: var(--surface); }
+
+    .book-series { margin-bottom: clamp(48px, 6vw, 72px); }
+    .book-series:last-child { margin-bottom: 0; }
+
+    .series-label {
+      font-family: var(--serif); font-style: italic;
+      font-size: 1.1875rem; font-weight: 300; color: var(--ink-muted);
+      margin-bottom: 20px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: var(--gap);
+    }
+
+    /* ── Book card ───────────────────────────────────────── */
+    .book-card {
+      background: var(--white);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+    .book-cover {
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+    }
+    .book-cover img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .book-card:hover .book-cover img { transform: scale(1.04); }
+
+    .book-body { padding: 20px; }
+    .book-title {
+      font-family: var(--serif); font-weight: 500;
+      font-size: 1.25rem; line-height: 1.2;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .book-desc {
+      font-size: 0.875rem; font-weight: 300;
+      color: var(--ink-muted); line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* Format picker */
+    .formats {
+      display: flex; gap: 8px;
+      margin-bottom: 16px;
+    }
+    .formats input[type="radio"] {
+      position: absolute; opacity: 0; width: 0; height: 0;
+    }
+    .fmt-label {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2px; padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: center;
+    }
+    .fmt-label .fmt-price {
+      font-size: 0.9375rem; font-weight: 500; color: var(--ink);
+      font-family: var(--serif);
+    }
+    .fmt-label .fmt-name {
+      font-size: 0.75rem; font-weight: 300; color: var(--ink-muted);
+    }
+    .formats input[type="radio"]:checked + .fmt-label {
+      border-color: var(--cobalt);
+      background: var(--cobalt-pale);
+    }
+    .formats input[type="radio"]:checked + .fmt-label .fmt-price,
+    .formats input[type="radio"]:checked + .fmt-label .fmt-name {
+      color: var(--cobalt);
+    }
+    .formats input[type="radio"]:focus-visible + .fmt-label {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn-order {
+      width: 100%; padding: 11px;
+      background: var(--cobalt); color: var(--white);
+      border-radius: var(--r); font-size: 0.9375rem; font-weight: 500;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-order:hover { background: var(--cobalt-dk); }
+    .btn-order:active { transform: scale(0.97); }
+
+    /* ── How it works ────────────────────────────────────── */
+    .how { background: var(--white); }
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--gap);
+      counter-reset: step;
+    }
+    .how-step {
+      padding: 32px 28px 36px;
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      counter-increment: step;
+    }
+    .how-step::before {
+      content: counter(step);
+      display: block;
+      font-family: var(--serif); font-size: 3.5rem; font-weight: 300;
+      color: var(--cobalt); opacity: 0.2;
+      line-height: 1; margin-bottom: 16px;
+    }
+    .step-title {
+      font-family: var(--serif); font-size: 1.25rem; font-weight: 500;
+      color: var(--ink); margin-bottom: 10px;
+    }
+    .step-body {
+      font-size: 0.9375rem; font-weight: 300;
+      color: var(--ink-muted); line-height: 1.65;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .footer {
+      background: var(--cobalt); color: var(--white);
+      padding: clamp(48px, 6vw, 80px) var(--edge);
+    }
+    .footer-inner {
+      display: flex; flex-wrap: wrap;
+      gap: 40px; justify-content: space-between;
+      margin-bottom: clamp(32px, 4vw, 48px);
+    }
+    .footer-brand { max-width: 300px; }
+    .footer-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--serif); font-size: 1.625rem; font-weight: 300;
+      margin-bottom: 14px;
+    }
+    .footer-logo svg { width: 34px; height: 34px; flex-shrink: 0; }
+    .footer-tagline {
+      font-size: 0.9375rem; font-weight: 300;
+      opacity: 0.6; line-height: 1.65;
+    }
+    .footer-contact p {
+      font-size: 0.875rem; opacity: 0.5; margin-bottom: 6px;
+    }
+    .footer-contact a {
+      font-size: 1rem; font-weight: 400;
+      text-decoration: underline; text-underline-offset: 3px;
+      opacity: 0.85; transition: opacity 0.15s;
+    }
+    .footer-contact a:hover { opacity: 1; }
+    .footer-legal {
+      font-size: 0.8125rem; opacity: 0.4;
+      padding-top: clamp(24px, 3vw, 36px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .hero-visual {
+        width: 100vw; right: 0;
+        opacity: 0.18; z-index: 1;
+      }
+      .hero-content { max-width: 100%; }
+      .hero-body { max-width: 100%; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .book-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-steps { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+    }
+
+    /* ── Reduced motion ──────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main" class="skip">Preskočiť na hlavný obsah</a>
+
+  <!-- ─── Nav ────────────────────────────────────────────── -->
+  <nav class="nav" aria-label="Hlavná navigácia">
+    <a href="/" class="nav-logo" aria-label="Fairshare — domovská stránka">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" stroke="#1D2089" stroke-width="2"/>
+        <!-- Segments (clockwise from 12 o'clock) -->
+        <path d="M24 2 A22 22 0 0 1 46 24 L34 24 A10 10 0 0 0 24 14 Z" fill="#E9A020"/>
+        <path d="M46 24 A22 22 0 0 1 24 46 L24 34 A10 10 0 0 0 34 24 Z" fill="#D45F7A"/>
+        <path d="M24 46 A22 22 0 0 1 2 24 L14 24 A10 10 0 0 0 24 34 Z" fill="#A8D4E6"/>
+        <path d="M2 24 A22 22 0 0 1 24 2 L24 14 A10 10 0 0 0 14 24 Z" fill="#6B9ED4"/>
+        <!-- Inner ring -->
+        <circle cx="24" cy="24" r="10" fill="white" stroke="#1D2089" stroke-width="1.5"/>
+      </svg>
+      Fairshare
+    </a>
+    <ul class="nav-links">
+      <li><a href="#knihy">Knihy</a></li>
+      <li><a href="#ako-objednat">Ako objednať</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+
+    <!-- ─── Hero ──────────────────────────────────────────── -->
+    <section class="hero" aria-labelledby="hero-heading">
+
+      <div class="hero-content">
+        <p class="hero-byline">Beáta Dyballa</p>
+        <h1 class="hero-title" id="hero-heading">
+          Rodičovstvo<br>
+          <em>s nadhľadom.</em>
+        </h1>
+        <p class="hero-body">
+          Denníky a hry, ktoré pomáhajú rodinám lepšie počúvať,
+          hrať sa a rásť spolu. V digitálnej aj tlačenej verzii.
+        </p>
+        <a href="#knihy" class="hero-cta">Pozrieť knihy</a>
+      </div>
+
+      <!-- Organic blob — visual anchor drawn from the Vzťahy cover -->
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 680 820" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <!-- Main cobalt blob -->
+          <path d="
+            M 340 52
+            C 450 28, 610 108, 645 248
+            C 680 388, 618 514, 505 592
+            C 392 670, 230 674, 134 596
+            C 38 518, 22 382, 62 262
+            C 102 142, 198 68, 320 52
+            C 326 51, 333 51, 340 52 Z
+          " fill="#1D2089"/>
+          <!-- Sky blue secondary blob -->
+          <path d="
+            M 490 215
+            C 562 200, 622 254, 630 334
+            C 638 414, 578 470, 500 476
+            C 422 482, 360 428, 354 350
+            C 348 272, 400 226, 468 215
+            C 475 213, 483 214, 490 215 Z
+          " fill="#A8D4E6"/>
+          <!-- Gold accent dot -->
+          <circle cx="302" cy="162" r="24" fill="#E9A020"/>
+          <!-- Coral small blob accent -->
+          <path d="
+            M 172 494
+            C 192 476, 224 480, 234 504
+            C 244 528, 224 552, 200 546
+            C 176 540, 162 512, 172 494 Z
+          " fill="#D45F7A" opacity="0.75"/>
+          <!-- Red dot line (dotted path trace — decorative, matches books) -->
+          <path d="M 220 180 Q 310 140 400 180 Q 490 220 540 310" stroke="#E9A020" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.4"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ─── Books ──────────────────────────────────────────── -->
+    <section class="section books" id="knihy" aria-labelledby="books-heading">
+      <div class="section-header">
+        <h2 class="section-heading" id="books-heading">Naše knihy</h2>
+        <p class="section-sub">Vyberte formát, ktorý vám sedí — digitálna verzia na okamžité stiahnutie, alebo tlačená kniha poštou.</p>
+      </div>
+
+      <!-- Diary series -->
+      <div class="book-series">
+        <p class="series-label">Nielen rodičovský motivačný diár</p>
+        <div class="book-grid">
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/vztahy.png" alt="Obálka knihy Vzťahy" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Vzťahy</h3>
+              <p class="book-desc">Cvičenia a zamyslenia o vzťahoch v rodine aj s okolím.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Vzťahy">
+                <input type="radio" name="fmt-vztahy" id="vztahy-d" value="digital" checked>
+                <label class="fmt-label" for="vztahy-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-vztahy" id="vztahy-p" value="print">
+                <label class="fmt-label" for="vztahy-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/interakcie.png" alt="Obálka knihy Interakcie" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Interakcie</h3>
+              <p class="book-desc">Hry, výzvy a metódy pre každodenné interakcie v rodine.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Interakcie">
+                <input type="radio" name="fmt-interakcie" id="interakcie-d" value="digital" checked>
+                <label class="fmt-label" for="interakcie-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-interakcie" id="interakcie-p" value="print">
+                <label class="fmt-label" for="interakcie-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/vdacnost.png" alt="Obálka knihy Vďačnosť" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Vďačnosť</h3>
+              <p class="book-desc">O vďačnosti, aktívnom počúvaní a každodennej prítomnosti.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Vďačnosť">
+                <input type="radio" name="fmt-vdacnost" id="vdacnost-d" value="digital" checked>
+                <label class="fmt-label" for="vdacnost-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-vdacnost" id="vdacnost-p" value="print">
+                <label class="fmt-label" for="vdacnost-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/vychova-diar.png" alt="Obálka knihy Výchova" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Výchova</h3>
+              <p class="book-desc">Motivácia, zodpovednosť a ochota — výchova s pochopením.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Výchova">
+                <input type="radio" name="fmt-vychova" id="vychova-d" value="digital" checked>
+                <label class="fmt-label" for="vychova-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-vychova" id="vychova-p" value="print">
+                <label class="fmt-label" for="vychova-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- Games series -->
+      <div class="book-series">
+        <p class="series-label">Zábavné rodinné hry a aktivity</p>
+        <div class="book-grid">
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/hry-1-cast.png" alt="Obálka knihy Hry a aktivity 1 — prvá časť" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Hry a aktivity 1</h3>
+              <p class="book-desc">Komunikačné a emočné hry pre celú rodinu. Prvá časť.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Hry a aktivity 1">
+                <input type="radio" name="fmt-hry1" id="hry1-d" value="digital" checked>
+                <label class="fmt-label" for="hry1-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-hry1" id="hry1-p" value="print">
+                <label class="fmt-label" for="hry1-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/hry-1-navrh.png" alt="Obálka knihy Hry a aktivity 1 — alternatívne vydanie" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Hry a aktivity 1 <small style="font-size:0.78em;opacity:0.55;font-weight:300">— alt. vydanie</small></h3>
+              <p class="book-desc">Komunikačné a emočné hry — alternatívna obálka.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Hry a aktivity 1 alternatívne vydanie">
+                <input type="radio" name="fmt-hry1n" id="hry1n-d" value="digital" checked>
+                <label class="fmt-label" for="hry1n-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-hry1n" id="hry1n-p" value="print">
+                <label class="fmt-label" for="hry1n-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/hry-3-pocuvanie.png" alt="Obálka knihy Hry a aktivity 3 — Počúvanie" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Hry a aktivity 3</h3>
+              <p class="book-desc">Hry zamerané na počúvanie, vďačnosť a zvládanie zlyhania.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Hry a aktivity 3">
+                <input type="radio" name="fmt-hry3" id="hry3-d" value="digital" checked>
+                <label class="fmt-label" for="hry3-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-hry3" id="hry3-p" value="print">
+                <label class="fmt-label" for="hry3-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <img src="assets/covers/hry-4-vychova.png" alt="Obálka knihy Hry a aktivity 4 — Výchova" loading="lazy" width="400" height="533">
+            </div>
+            <div class="book-body">
+              <h3 class="book-title">Hry a aktivity 4</h3>
+              <p class="book-desc">Hry na sústredenie, vnútornú motiváciu a zodpovednosť.</p>
+              <div class="formats" role="group" aria-label="Formát a cena — Hry a aktivity 4">
+                <input type="radio" name="fmt-hry4" id="hry4-d" value="digital" checked>
+                <label class="fmt-label" for="hry4-d">
+                  <span class="fmt-price">9,90&nbsp;€</span>
+                  <span class="fmt-name">Digitálna</span>
+                </label>
+                <input type="radio" name="fmt-hry4" id="hry4-p" value="print">
+                <label class="fmt-label" for="hry4-p">
+                  <span class="fmt-price">19,90&nbsp;€</span>
+                  <span class="fmt-name">Tlačená</span>
+                </label>
+              </div>
+              <button class="btn-order" type="button">Objednať</button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── How it works ───────────────────────────────────── -->
+    <section class="section how" id="ako-objednat" aria-labelledby="how-heading">
+      <div class="section-header">
+        <h2 class="section-heading" id="how-heading">Ako objednať</h2>
+        <p class="section-sub">Tri kroky od výberu po doručenie.</p>
+      </div>
+      <div class="how-steps">
+        <div class="how-step">
+          <h3 class="step-title">Vyberte knihu</h3>
+          <p class="step-body">Prezrite katalóg a nájdite titul, ktorý vám sedí. Každá kniha funguje samostatne.</p>
+        </div>
+        <div class="how-step">
+          <h3 class="step-title">Zvoľte formát</h3>
+          <p class="step-body">Digitálna verzia je dostupná ihneď po zaplatení. Tlačená kniha príde poštou do 5 pracovných dní.</p>
+        </div>
+        <div class="how-step">
+          <h3 class="step-title">Objednajte</h3>
+          <p class="step-body">Zaplatíte kartou, Apple Pay alebo Google Pay. Objednávku potvrdíme e-mailom.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── Footer ────────────────────────────────────────────── -->
+  <footer class="footer" id="kontakt">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" stroke="white" stroke-width="2"/>
+            <path d="M24 2 A22 22 0 0 1 46 24 L34 24 A10 10 0 0 0 24 14 Z" fill="rgba(233,160,32,0.9)"/>
+            <path d="M46 24 A22 22 0 0 1 24 46 L24 34 A10 10 0 0 0 34 24 Z" fill="rgba(212,95,122,0.9)"/>
+            <path d="M24 46 A22 22 0 0 1 2 24 L14 24 A10 10 0 0 0 24 34 Z" fill="rgba(168,212,230,0.9)"/>
+            <path d="M2 24 A22 22 0 0 1 24 2 L24 14 A10 10 0 0 0 14 24 Z" fill="rgba(107,158,212,0.9)"/>
+            <circle cx="24" cy="24" r="10" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
+          </svg>
+          Fairshare
+        </div>
+        <p class="footer-tagline">Rodičovské denníky a rodinné hry od Beáty Dyballovej. Pre rodičov, ktorí chcú rásť spolu s deťmi.</p>
+      </div>
+      <div class="footer-contact">
+        <p>Otázky a objednávky</p>
+        <a href="mailto:kontakt@fairshare.sk">kontakt@fairshare.sk</a>
+      </div>
+    </div>
+    <p class="footer-legal">© 2024 Fairshare. Beáta Dyballa. Všetky práva vyhradené.</p>
+  </footer>
+
+</body>
+</html>
