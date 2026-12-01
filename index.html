@@ -619,6 +619,31 @@
 
   <a href="#main" class="skip">Preskočiť na hlavný obsah</a>
 
+  <!-- Cookie notice — minimal, no tracking cookies used. localStorage only + Packeta
+       widget (functional, only on demand). ePrivacy exemption: strictly necessary. -->
+  <div id="cookie-bar" role="region" aria-label="Informácia o súboroch cookie" style="
+    display:none; position:fixed; bottom:0; left:0; right:0; z-index:300;
+    background:var(--cobalt-dk); color:white; padding:14px var(--edge);
+    font-family:var(--sans); font-size:0.875rem; font-weight:300;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  ">
+    <span style="flex:1;min-width:200px;line-height:1.5">
+      Táto stránka nepoužíva sledovacie cookies. Košík je uložený lokálne vo vašom prehliadači.
+      Pri výbere výdajného miesta sa načíta widget Zásielkovne (nevyhnutná funkcia).
+      <a href="/ochrana-udajov.html" style="color:inherit;text-underline-offset:3px;text-decoration:underline">Viac info</a>
+    </span>
+    <button onclick="document.getElementById('cookie-bar').style.display='none';localStorage.setItem('cookie_ok','1')" style="
+      background:white;color:var(--cobalt-dk);border:none;cursor:pointer;
+      padding:8px 18px;border-radius:100px;font-size:0.875rem;font-weight:500;
+      white-space:nowrap;flex-shrink:0;
+    ">Rozumiem</button>
+  </div>
+  <script>
+    if (!localStorage.getItem('cookie_ok')) {
+      document.getElementById('cookie-bar').style.display = 'flex';
+    }
+  </script>
+
   <!-- ─── Nav ────────────────────────────────────────────── -->
   <nav class="nav" aria-label="Hlavná navigácia">
     <a href="/" class="nav-logo" aria-label="Fairshare — domovská stránka">
@@ -973,8 +998,10 @@
         <p class="footer-tagline">Rodičovské denníky a rodinné hry od Beáty Dyballovej. Pre rodičov, ktorí chcú rásť spolu s deťmi.</p>
       </div>
       <div class="footer-contact">
-        <p>Otázky a objednávky</p>
-        <a href="mailto:kontakt@fairshare.sk">kontakt@fairshare.sk</a>
+        <p>Beáta Dyballa &mdash; IČO: <em style="opacity:0.7">[doplniť]</em></p>
+        <p style="margin-top:4px">Otázky a objednávky</p>
+        <a href="mailto:kontakt@fairshare.sk">kontakt@fairshare.sk</a><br>
+        <a href="tel:+421000000000" style="margin-top:4px;display:inline-block;opacity:0.85">+421 [doplniť]</a>
       </div>
     </div>
     <p class="footer-legal">
@@ -983,6 +1010,8 @@
       <a href="/vop.html" style="text-decoration:underline;text-underline-offset:3px;opacity:0.6">Obchodné podmienky</a>
       &ensp;·&ensp;
       <a href="/ochrana-udajov.html" style="text-decoration:underline;text-underline-offset:3px;opacity:0.6">Ochrana osobných údajov</a>
+      &ensp;·&ensp;
+      <a href="/odstupenie.html" style="text-decoration:underline;text-underline-offset:3px;opacity:0.6">Odstúpenie od zmluvy</a>
     </p>
   </footer>
 
@@ -1053,10 +1082,20 @@
         </div>
 
         <div class="order-summary" id="order-summary"></div>
+
+        <!-- Digital content waiver — shown only when cart contains digital items.
+             Required by §7 ods.6 písm.l) zákona č.102/2014 Z.z. — consumer must
+             explicitly consent to delivery starting before withdrawal period ends. -->
+        <div class="form-field" id="digital-waiver-row" style="display:none; margin-top:4px">
+          <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:0.8125rem;color:var(--ink-muted);font-weight:300;line-height:1.5">
+            <input type="checkbox" id="digital-waiver" style="margin-top:2px;flex-shrink:0;width:16px;height:16px;cursor:pointer;accent-color:var(--cobalt)">
+            <span>Súhlasím so začatím poskytovania digitálneho obsahu pred uplynutím lehoty na odstúpenie od zmluvy a beriem na vedomie, že po spustení sťahovania <strong>strácam právo na odstúpenie od zmluvy</strong> pre digitálne položky (<a href="/vop.html" target="_blank" style="color:var(--cobalt)">§7 VOP</a>).</span>
+          </label>
+        </div>
       </div>
 
       <div class="checkout-foot">
-        <button class="btn-pay" id="btn-pay" type="button" disabled>Zaplatiť</button>
+        <button class="btn-pay" id="btn-pay" type="button" disabled>Objednať s povinnosťou platby</button>
       </div>
     </div>
   </aside>
@@ -1205,7 +1244,10 @@
       showCartStep('step-checkout');
       buildOrderSummary();
       const hasPhysical = cart.some(i => i.fmt === 'Tlačená');
+      const hasDigital  = cart.some(i => i.fmt === 'Digitálna');
       document.getElementById('delivery-section').style.display = hasPhysical ? '' : 'none';
+      document.getElementById('digital-waiver-row').style.display = hasDigital ? '' : 'none';
+      if (!hasDigital) document.getElementById('digital-waiver').checked = false;
       validateCheckoutForm();
       document.getElementById('ch-name').focus();
     });
@@ -1219,11 +1261,15 @@
       const surname = document.getElementById('ch-surname').value.trim();
       const email   = document.getElementById('ch-email').value.trim();
       const hasPhysical = cart.some(i => i.fmt === 'Tlačená');
-      const pickupOk = !hasPhysical || selectedPickupPoint !== null;
+      const hasDigital  = cart.some(i => i.fmt === 'Digitálna');
+      const pickupOk  = !hasPhysical || selectedPickupPoint !== null;
+      const waiverOk  = !hasDigital  || document.getElementById('digital-waiver').checked;
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      const ok = name && surname && emailOk && pickupOk;
+      const ok = name && surname && emailOk && pickupOk && waiverOk;
       document.getElementById('btn-pay').disabled = !ok;
     }
+
+    document.getElementById('digital-waiver').addEventListener('change', validateCheckoutForm);
 
     ['ch-name', 'ch-surname', 'ch-email'].forEach(id => {
       document.getElementById(id).addEventListener('input', validateCheckoutForm);

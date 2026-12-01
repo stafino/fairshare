@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odstúpenie od zmluvy — Fairshare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cobalt: #1D2089; --cobalt-pale: rgba(29,32,137,0.07); --cobalt-dk: #15186E;
+      --gold: #E9A020; --coral: #D45F7A;
+      --ink: #1C1B2E; --ink-muted: #5B5A78;
+      --surface: #F5F6FB; --border: rgba(29,32,137,0.14);
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+      --r: 8px; --r-lg: 16px; --edge: clamp(20px, 5vw, 48px);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); color: var(--ink); background: var(--surface); line-height: 1.6; }
+    a { color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+    input, textarea, select { font: inherit; }
+
+    .page-header {
+      padding: 20px var(--edge);
+      background: white; border-bottom: 1px solid var(--border);
+    }
+    .page-logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--serif); font-size: 1.375rem; color: var(--cobalt);
+      text-decoration: none;
+    }
+    .page-logo svg { width: 32px; height: 32px; }
+
+    .page-main {
+      max-width: 680px; margin: 0 auto;
+      padding: clamp(32px, 5vw, 64px) var(--edge);
+    }
+
+    .doc-title {
+      font-family: var(--serif); font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 400; color: var(--cobalt);
+      margin-bottom: 8px; line-height: 1.1;
+    }
+    .doc-sub {
+      font-size: 0.9375rem; color: var(--ink-muted); font-weight: 300;
+      margin-bottom: 36px; line-height: 1.6;
+    }
+
+    .notice {
+      padding: 16px 18px; border-radius: var(--r);
+      background: var(--cobalt-pale); border: 1px solid var(--border);
+      font-size: 0.875rem; color: var(--ink-muted); line-height: 1.65;
+      margin-bottom: 28px;
+    }
+    .notice strong { color: var(--cobalt); }
+
+    .form-card {
+      background: white; border-radius: var(--r-lg);
+      padding: clamp(24px, 4vw, 40px);
+      box-shadow: 0 2px 20px rgba(29,32,137,0.07);
+    }
+
+    .form-title {
+      font-family: var(--serif); font-size: 1.25rem; font-weight: 500;
+      color: var(--cobalt); margin-bottom: 20px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 0.8125rem; font-weight: 500;
+      color: var(--ink-muted); margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group textarea {
+      display: block; width: 100%;
+      padding: 10px 12px; border-radius: var(--r);
+      border: 1.5px solid var(--border); background: white;
+      font-size: 0.9375rem; color: var(--ink);
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { outline: none; border-color: var(--cobalt); }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .btn-submit {
+      display: block; width: 100%; margin-top: 24px;
+      padding: 14px; border: none; border-radius: 100px;
+      background: var(--cobalt); color: white;
+      font-size: 1rem; font-weight: 500; cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-submit:hover { background: var(--cobalt-dk); }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .success-state {
+      text-align: center; padding: 32px 0; display: none;
+    }
+    .success-state .icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .success-state h2 { font-family: var(--serif); color: var(--cobalt); margin-bottom: 10px; }
+    .success-state p { font-size: 0.9375rem; color: var(--ink-muted); font-weight: 300; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.875rem; color: var(--ink-muted); text-decoration: none;
+      margin-top: 36px;
+    }
+    .back-link:hover { color: var(--cobalt); }
+
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="/" class="page-logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" stroke="#1D2089" stroke-width="2"/>
+        <path d="M24 2 A22 22 0 0 1 46 24 L34 24 A10 10 0 0 0 24 14 Z" fill="#E9A020"/>
+        <path d="M46 24 A22 22 0 0 1 24 46 L24 34 A10 10 0 0 0 34 24 Z" fill="#D45F7A"/>
+        <path d="M24 46 A22 22 0 0 1 2 24 L14 24 A10 10 0 0 0 24 34 Z" fill="#A8D4E6"/>
+        <path d="M2 24 A22 22 0 0 1 24 2 L24 14 A10 10 0 0 0 14 24 Z" fill="#6B9ED4"/>
+        <circle cx="24" cy="24" r="10" fill="white" stroke="#1D2089" stroke-width="1.5"/>
+      </svg>
+      Fairshare
+    </a>
+  </header>
+
+  <main class="page-main">
+
+    <h1 class="doc-title">Odstúpenie od zmluvy</h1>
+    <p class="doc-sub">
+      Máte právo odstúpiť od zmluvy do <strong>14 dní</strong> od prevzatia tovaru bez uvedenia dôvodu.
+      Vyplňte formulár nižšie a my vás budeme kontaktovať do 2 pracovných dní.
+    </p>
+
+    <div class="notice">
+      <strong>Digitálne knihy (PDF):</strong> Ak ste súhlasili so začatím poskytovania digitálneho obsahu
+      a stiahli ste súbor, právo na odstúpenie zaniká podľa §7 ods. 6 písm. l) zákona č. 102/2014 Z. z.
+      Pre viac informácií nás kontaktujte na
+      <a href="mailto:kontakt@fairshare.sk">kontakt@fairshare.sk</a>.
+    </div>
+
+    <div class="form-card">
+      <div id="form-state">
+        <h2 class="form-title">Formulár na odstúpenie od zmluvy</h2>
+
+        <form id="withdrawal-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="w-name">Meno</label>
+              <input type="text" id="w-name" autocomplete="given-name" required placeholder="Ján">
+            </div>
+            <div class="form-group">
+              <label for="w-surname">Priezvisko</label>
+              <input type="text" id="w-surname" autocomplete="family-name" required placeholder="Novák">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="w-email">E-mail (použitý pri objednávke)</label>
+            <input type="email" id="w-email" autocomplete="email" required placeholder="jan@email.sk">
+          </div>
+
+          <div class="form-group">
+            <label for="w-order">Číslo alebo dátum objednávky</label>
+            <input type="text" id="w-order" placeholder="napr. cs_live_... alebo dátum nákupu">
+          </div>
+
+          <div class="form-group">
+            <label for="w-books">Názov knihy / kníh</label>
+            <input type="text" id="w-books" required placeholder="napr. Vzťahy — Tlačená">
+          </div>
+
+          <div class="form-group">
+            <label for="w-reason">Dôvod (nepovinné)</label>
+            <textarea id="w-reason" placeholder="Voliteľné"></textarea>
+          </div>
+
+          <button class="btn-submit" type="submit" id="w-submit">Odoslať žiadosť o odstúpenie</button>
+        </form>
+      </div>
+
+      <div class="success-state" id="success-state">
+        <div class="icon" aria-hidden="true">✓</div>
+        <h2>Žiadosť odoslaná</h2>
+        <p>Budeme vás kontaktovať do 2 pracovných dní na e-mailovú adresu, ktorú ste uviedli.</p>
+      </div>
+    </div>
+
+    <a href="/" class="back-link">← Späť na Fairshare</a>
+
+  </main>
+
+  <script>
+    document.getElementById('withdrawal-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('w-submit');
+
+      const name    = document.getElementById('w-name').value.trim();
+      const surname = document.getElementById('w-surname').value.trim();
+      const email   = document.getElementById('w-email').value.trim();
+      const books   = document.getElementById('w-books').value.trim();
+
+      if (!name || !surname || !email || !books) {
+        alert('Prosím, vyplňte všetky povinné polia.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Odosiela sa…';
+
+      try {
+        const res = await fetch('/api/withdrawal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name, surname, email,
+            order: document.getElementById('w-order').value.trim(),
+            books,
+            reason: document.getElementById('w-reason').value.trim(),
+          }),
+        });
+
+        if (res.ok) {
+          document.getElementById('form-state').style.display = 'none';
+          document.getElementById('success-state').style.display = 'block';
+        } else {
+          throw new Error('Server error');
+        }
+      } catch {
+        alert('Nastala chyba. Pošlite žiadosť priamo na kontakt@fairshare.sk.');
+        btn.disabled = false;
+        btn.textContent = 'Odoslať žiadosť o odstúpenie';
+      }
+    });
+  </script>
+
+</body>
+</html>
