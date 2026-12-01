@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Výchova — Obsah (redesign)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700;1,900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100vh; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: #0f1266;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(20px, 4vw, 48px);
+    }
+
+    /* ── Spread wrapper ─────────────────────────────── */
+    .spread {
+      width: 100%;
+      max-width: 1280px;
+      aspect-ratio: 16 / 10;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    /* ─── LEFT PAGE ─────────────────────────────────── */
+    .page-left {
+      background: #1D2089;
+      position: relative;
+      overflow: hidden;
+      padding: 7% 8% 6% 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cream-blob {
+      position: absolute;
+      top: -8%; right: -20%;
+      width: 65%; aspect-ratio: 1;
+      pointer-events: none; opacity: 0.08;
+    }
+
+    .obsah-ghost {
+      position: absolute;
+      bottom: -6%; left: -4%;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-style: italic;
+      font-size: clamp(100px, 20vw, 220px);
+      color: rgba(255,255,255,0.045);
+      line-height: 1; letter-spacing: -0.04em;
+      pointer-events: none; user-select: none;
+      white-space: nowrap;
+    }
+
+    .chapter-list {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      gap: clamp(10px, 1.6vh, 18px);
+    }
+
+    .ch {
+      display: flex; align-items: baseline; gap: 14px;
+    }
+    .ch-num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700; font-style: italic;
+      font-size: clamp(1.5rem, 3.5vw, 3rem);
+      line-height: 1; flex-shrink: 0;
+      width: clamp(28px, 4vw, 52px);
+      text-align: right;
+    }
+    .ch-line {
+      flex: 1; display: flex; align-items: center; gap: 10px;
+    }
+    .ch-line::after {
+      content: ''; flex: 1; height: 1px; opacity: 0.15;
+    }
+    .ch-name {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.7rem, 1.3vw, 1rem);
+      line-height: 1.25;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .ch:nth-child(1) .ch-num { color: #E9A020; }
+    .ch:nth-child(1) .ch-line::after { background: #E9A020; }
+    .ch:nth-child(2) .ch-num { color: #A8D4E6; }
+    .ch:nth-child(2) .ch-line::after { background: #A8D4E6; }
+    .ch:nth-child(3) .ch-num { color: #D45F7A; }
+    .ch:nth-child(3) .ch-line::after { background: #D45F7A; }
+    .ch:nth-child(4) .ch-num { color: #E9A020; }
+    .ch:nth-child(4) .ch-line::after { background: #E9A020; }
+    .ch:nth-child(5) .ch-num { color: #A8D4E6; }
+    .ch:nth-child(5) .ch-line::after { background: #A8D4E6; }
+    .ch:nth-child(6) .ch-num { color: #D45F7A; }
+    .ch:nth-child(6) .ch-line::after { background: #D45F7A; }
+    .ch:nth-child(7) .ch-num { color: #E9A020; }
+    .ch:nth-child(7) .ch-line::after { background: #E9A020; }
+
+    .page-label {
+      position: relative; z-index: 2;
+      font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+      font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ─── DIVIDER ─────────────────────────────────── */
+    .divider {
+      position: absolute;
+      left: 50%; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 80%, transparent);
+      z-index: 10; pointer-events: none;
+    }
+
+    /* ─── RIGHT PAGE ────────────────────────────────── */
+    .page-right {
+      background: #F7F5F0;
+      position: relative; overflow: hidden;
+      padding: 7% 8% 6% 9%;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .right-blob {
+      position: absolute;
+      bottom: -20%; right: -15%;
+      width: 70%; aspect-ratio: 1;
+      pointer-events: none;
+    }
+
+    .obsah-title {
+      position: relative; z-index: 2;
+    }
+    .obsah-label {
+      font-size: clamp(0.6rem, 0.85vw, 0.75rem);
+      font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; color: #D45F7A;
+      margin-bottom: clamp(6px, 1vh, 14px);
+    }
+    .obsah-word {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-style: italic;
+      font-size: clamp(3rem, 7vw, 7.5rem);
+      line-height: 1; letter-spacing: -0.03em;
+      /* all inline — O and bsah share the same baseline */
+    }
+    .obsah-word .o {
+      color: #1D2089;
+    }
+    .obsah-word .bsah {
+      color: transparent;
+      -webkit-text-stroke: 2px #1D2089;
+    }
+
+    .rings {
+      position: absolute;
+      top: 28%; right: 6%;
+      width: clamp(80px, 12vw, 140px);
+      pointer-events: none; z-index: 1;
+    }
+
+    .dotted-path {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    .quote-block {
+      position: relative; z-index: 2;
+    }
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-weight: 400;
+      font-size: clamp(0.875rem, 1.6vw, 1.375rem);
+      color: #1D2089; line-height: 1.45;
+      max-width: 28ch;
+    }
+    .quote-rule {
+      width: clamp(24px, 3vw, 40px); height: 2px;
+      background: #D45F7A;
+      margin-bottom: clamp(10px, 1.5vh, 18px);
+    }
+
+    .right-bottom {
+      position: relative; z-index: 2;
+      display: flex; align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    .fs-mark {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.7rem, 1vw, 0.95rem);
+      color: #1D2089; opacity: 0.5; flex-shrink: 0;
+    }
+    .fs-mark svg { width: clamp(16px, 2vw, 24px); height: clamp(16px, 2vw, 24px); }
+
+    .pg-num {
+      position: absolute; bottom: 3%;
+      font-size: clamp(0.5rem, 0.75vw, 0.65rem);
+      color: rgba(255,255,255,0.2);
+      font-variant-numeric: tabular-nums;
+    }
+    .pg-num.left { left: 8%; }
+    .page-right .pg-num { color: #c8c8d8; right: 8%; }
+
+    .crescent {
+      position: absolute; top: 10%; left: 6%;
+      pointer-events: none; z-index: 1; opacity: 0.4;
+    }
+
+    @media (max-width: 700px) {
+      .spread { grid-template-columns: 1fr; aspect-ratio: auto; }
+      .page-left, .page-right { min-height: 90vw; }
+      .obsah-ghost { display: none; }
+      .divider { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="spread">
+
+  <!-- ─── LEFT PAGE ───────────────────────────────── -->
+  <div class="page-left">
+
+    <div class="obsah-ghost" aria-hidden="true">Obsah</div>
+
+    <svg class="cream-blob" viewBox="0 0 400 400" aria-hidden="true">
+      <path d="M200 20 C280 10 370 70 390 160 C410 250 370 340 290 370 C210 400 100 380 50 300 C0 220 20 110 80 60 C120 28 160 28 200 20Z" fill="#F7F5F0"/>
+    </svg>
+
+    <svg class="crescent" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <path d="M34 10 A18 18 0 1 0 34 42 A12 12 0 1 1 34 10Z" fill="#A8D4E6"/>
+    </svg>
+
+    <ol class="chapter-list" aria-label="Obsah knihy Výchova">
+      <li class="ch">
+        <span class="ch-num">1</span>
+        <span class="ch-line"><span class="ch-name">Sústredenie, pozornosť</span></span>
+      </li>
+      <li class="ch">
+        <span class="ch-num">2</span>
+        <span class="ch-line"><span class="ch-name">Odmeny, tresty, pochvaly a znevažovanie</span></span>
+      </li>
+      <li class="ch">
+        <span class="ch-num">3</span>
+        <span class="ch-line"><span class="ch-name">Zodpovednosť</span></span>
+      </li>
+      <li class="ch">
+        <span class="ch-num">4</span>
+        <span class="ch-line"><span class="ch-name">Ochota</span></span>
+      </li>
+      <li class="ch">
+        <span class="ch-num">5</span>
+        <span class="ch-line"><span class="ch-name">Súrodenci</span></span>
+      </li>
+      <li class="ch">
+        <span class="ch-num">6</span>
+        <span class="ch-line"><span class="ch-name">Súcit, empatia</span></span>
+      </li>
+      <li class="ch">
+        <span class="ch-num">7</span>
+        <span class="ch-line"><span class="ch-name">Balans</span></span>
+      </li>
+    </ol>
+
+    <span class="page-label">Výchova · Beáta Dyballa · Fairshare</span>
+    <span class="pg-num left">2</span>
+
+  </div>
+
+  <div class="divider" aria-hidden="true"></div>
+
+  <!-- ─── RIGHT PAGE ──────────────────────────────── -->
+  <div class="page-right">
+
+    <svg class="right-blob" viewBox="0 0 500 500" aria-hidden="true">
+      <path d="M250 30 C340 10 460 80 490 190 C520 300 470 420 370 460 C270 500 130 480 60 380 C-10 280 10 140 90 70 C140 30 190 46 250 30Z" fill="#1D2089" opacity="0.06"/>
+    </svg>
+
+    <svg class="dotted-path" viewBox="0 0 640 500" aria-hidden="true">
+      <path d="M 60 420 Q 180 300 280 340 Q 380 380 480 240 Q 540 160 600 80"
+            stroke="#D45F7A" stroke-width="1.5" stroke-dasharray="4 8"
+            fill="none" opacity="0.35"/>
+      <circle cx="60" cy="420" r="4" fill="none" stroke="#D45F7A" opacity="0.4"/>
+      <circle cx="480" cy="240" r="6" fill="none" stroke="#E9A020" stroke-width="1.5" opacity="0.5"/>
+      <circle cx="480" cy="240" r="12" fill="none" stroke="#E9A020" stroke-width="1" opacity="0.25"/>
+    </svg>
+
+    <svg class="rings" viewBox="0 0 140 140" aria-hidden="true">
+      <ellipse cx="70" cy="70" rx="65" ry="42" fill="none" stroke="#D45F7A" stroke-width="1.5" opacity="0.5"/>
+      <ellipse cx="70" cy="70" rx="48" ry="30" fill="none" stroke="#D45F7A" stroke-width="1.5" opacity="0.45"/>
+      <ellipse cx="70" cy="70" rx="30" ry="18" fill="none" stroke="#D45F7A" stroke-width="1.5" opacity="0.35"/>
+      <ellipse cx="70" cy="70" rx="13" ry="8" fill="none" stroke="#D45F7A" stroke-width="1.5" opacity="0.25"/>
+    </svg>
+
+    <div class="obsah-title">
+      <p class="obsah-label">Obsah</p>
+      <div class="obsah-word" aria-label="Obsah">
+        <span class="o">O</span><span class="bsah">bsah</span>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      <div class="quote-rule" aria-hidden="true"></div>
+      <p class="quote-text">
+        Láskavá výchova začína<br>pri vzájomnom rešpekte.<br>
+        A rozkvitá tam, kde sa o ňu<br>delíme spravodlivo.
+      </p>
+    </div>
+
+    <div class="right-bottom">
+      <div class="fs-mark" aria-label="Fairshare">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="22" stroke="#1D2089" stroke-width="2"/>
+          <path d="M24 2 A22 22 0 0 1 46 24 L34 24 A10 10 0 0 0 24 14 Z" fill="#E9A020"/>
+          <path d="M46 24 A22 22 0 0 1 24 46 L24 34 A10 10 0 0 0 34 24 Z" fill="#D45F7A"/>
+          <path d="M24 46 A22 22 0 0 1 2 24 L14 24 A10 10 0 0 0 24 34 Z" fill="#A8D4E6"/>
+          <path d="M2 24 A22 22 0 0 1 24 2 L24 14 A10 10 0 0 0 14 24 Z" fill="#6B9ED4"/>
+          <circle cx="24" cy="24" r="10" fill="white" stroke="#1D2089" stroke-width="1.5"/>
+        </svg>
+        Fairshare
+      </div>
+    </div>
+
+    <span class="pg-num" style="right:8%">3</span>
+
+  </div>
+
+</div>
+
+</body>
+</html>
