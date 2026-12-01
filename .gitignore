@@ -1,0 +1,4 @@
+.design-review/
+.DS_Store
+node_modules/
+*.log
