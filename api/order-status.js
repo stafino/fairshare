@@ -6,8 +6,8 @@ module.exports = async (req, res) => {
   }
 
   const { session_id } = req.query;
-  if (!session_id) {
-    return res.status(400).json({ error: 'Missing session_id' });
+  if (!session_id || !session_id.startsWith('cs_') || session_id.length > 200) {
+    return res.status(400).json({ error: 'Invalid session_id' });
   }
 
   const stripe = Stripe(process.env.STRIPE_SECRET_KEY);

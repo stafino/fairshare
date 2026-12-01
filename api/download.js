@@ -1,7 +1,13 @@
 const Stripe = require('stripe');
 const { list } = require('@vercel/blob');
 
-module.exports = async (req, res) => {
+const VALID_BOOKS = new Set([
+  'Vzťahy', 'Interakcie', 'Vďačnosť', 'Výchova',
+  'Hry a aktivity 1', 'Hry a aktivity 1 — alt. vydanie',
+  'Hry a aktivity 3', 'Hry a aktivity 4',
+]);
+
+const handler = async (req, res) => {
   if (req.method !== 'GET') {
     return res.status(405).end();
   }
@@ -9,6 +15,16 @@ module.exports = async (req, res) => {
   const { session_id, book } = req.query;
   if (!session_id || !book) {
     return res.status(400).json({ error: 'Missing session_id or book' });
+  }
+
+  // Reject unknown book names before hitting Stripe — prevents enumeration probing
+  if (!VALID_BOOKS.has(book)) {
+    return res.status(400).json({ error: 'Unknown book' });
+  }
+
+  // Validate session_id format (Stripe IDs start with cs_)
+  if (!session_id.startsWith('cs_') || session_id.length > 200) {
+    return res.status(400).json({ error: 'Invalid session' });
   }
 
   const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
@@ -46,3 +62,5 @@ module.exports = async (req, res) => {
   // Redirect to blob URL (Vercel Blob private URLs are pre-signed)
   res.redirect(302, blobs[0].url);
 };
+
+module.exports = handler;
