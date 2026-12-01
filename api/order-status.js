@@ -26,9 +26,9 @@ module.exports = async (req, res) => {
   const items = JSON.parse(session.metadata.items_json || '[]');
   const pickup = session.metadata.pickup_json ? JSON.parse(session.metadata.pickup_json) : null;
 
+  // Do not return email — it's PII and the download page doesn't need it
   res.json({
     customerName: session.metadata.customer_name,
-    email: session.customer_email,
     items,
     pickup,
   });

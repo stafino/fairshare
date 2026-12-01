@@ -2,7 +2,11 @@ const Stripe = require('stripe');
 const { Resend } = require('resend');
 const soap = require('./lib/packeta-soap');
 
-module.exports.config = { api: { bodyParser: false } };
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 // Collect raw body chunks (bodyParser is disabled so Stripe can verify signature)
 function getRawBody(req) {
@@ -14,7 +18,7 @@ function getRawBody(req) {
   });
 }
 
-module.exports = async (req, res) => {
+const handler = async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).end();
   }
@@ -60,13 +64,16 @@ module.exports = async (req, res) => {
   res.status(200).json({ received: true });
 };
 
+handler.config = { api: { bodyParser: false } };
+module.exports = handler;
+
 async function sendDigitalEmail({ email, customerName, digitalItems, session }) {
   const resend = new Resend(process.env.RESEND_API_KEY);
 
+  const siteUrl = (process.env.SITE_URL || 'https://fairshare.sk').replace(/\/$/, '');
   const downloadLinks = digitalItems.map(item => {
-    const token = Buffer.from(`${session.id}:${item.book}`).toString('base64url');
-    const url = `${process.env.SITE_URL}/download.html?session_id=${session.id}&token=${token}`;
-    return `<li><a href="${url}">${item.book}</a></li>`;
+    const url = `${siteUrl}/download.html?session_id=${encodeURIComponent(session.id)}&book=${encodeURIComponent(item.book)}`;
+    return `<li><a href="${url}">${esc(item.book)}</a></li>`;
   }).join('');
 
   await resend.emails.send({
@@ -74,7 +81,7 @@ async function sendDigitalEmail({ email, customerName, digitalItems, session }) 
     to: email,
     subject: 'Vaša objednávka z Fairshare — stiahnutie kníh',
     html: `
-      <p>Dobrý deň, ${customerName},</p>
+      <p>Dobrý deň, ${esc(customerName)},</p>
       <p>ďakujeme za vašu objednávku! Tu sú odkazy na stiahnutie vašich kníh:</p>
       <ul>${downloadLinks}</ul>
       <p>Odkazy sú platné 7 dní.</p>
@@ -87,11 +94,11 @@ async function notifyOwner({ email, customerName, items, pickup, session }) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   const total = items.reduce((s, i) => s + i.price, 0);
   const itemRows = items.map(i =>
-    `<tr><td style="padding:6px 10px;border:1px solid #e0e0f0">${i.book}</td><td style="padding:6px 10px;border:1px solid #e0e0f0">${i.fmt}</td><td style="padding:6px 10px;border:1px solid #e0e0f0">${(i.price / 100).toFixed(2)} €</td></tr>`
+    `<tr><td style="padding:6px 10px;border:1px solid #e0e0f0">${esc(i.book)}</td><td style="padding:6px 10px;border:1px solid #e0e0f0">${esc(i.fmt)}</td><td style="padding:6px 10px;border:1px solid #e0e0f0">${(i.price / 100).toFixed(2)} €</td></tr>`
   ).join('');
 
   const pickupHtml = pickup
-    ? `<p><strong>Výdajné miesto:</strong> ${pickup.name}, ${pickup.street}, ${pickup.city}</p>`
+    ? `<p><strong>Výdajné miesto:</strong> ${esc(pickup.name)}, ${esc(pickup.street)}, ${esc(pickup.city)}</p>`
     : '';
 
   await resend.emails.send({
@@ -100,7 +107,7 @@ async function notifyOwner({ email, customerName, items, pickup, session }) {
     subject: `Nová objednávka — ${customerName} (${(total / 100).toFixed(2)} €)`,
     html: `
       <p>Nová objednávka bola zaplatená.</p>
-      <p><strong>Zákazník:</strong> ${customerName} &lt;${email}&gt;</p>
+      <p><strong>Zákazník:</strong> ${esc(customerName)} &lt;${esc(email)}&gt;</p>
       <table style="border-collapse:collapse;width:100%;margin:12px 0">
         <tr style="background:#f0f1fa">
           <th style="padding:6px 10px;border:1px solid #e0e0f0;text-align:left">Kniha</th>
@@ -118,16 +125,16 @@ async function notifyOwner({ email, customerName, items, pickup, session }) {
 
 async function sendPhysicalConfirmation({ email, customerName, physicalItems, pickup, session }) {
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const bookList = physicalItems.map(i => `<li>${i.book}</li>`).join('');
+  const bookList = physicalItems.map(i => `<li>${esc(i.book)}</li>`).join('');
 
   await resend.emails.send({
     from: 'Fairshare <objednavky@fairshare.sk>',
     to: email,
     subject: 'Potvrdenie objednávky — Fairshare',
     html: `
-      <p>Dobrý deň, ${customerName},</p>
+      <p>Dobrý deň, ${esc(customerName)},</p>
       <p>vaša objednávka bola prijatá. Tlačené knihy vám doručíme na výdajné miesto:</p>
-      <p><strong>${pickup.name}</strong><br>${pickup.street}, ${pickup.city}</p>
+      <p><strong>${esc(pickup.name)}</strong><br>${esc(pickup.street)}, ${esc(pickup.city)}</p>
       <p>Objednané knihy:</p>
       <ul>${bookList}</ul>
       <p>Doručenie do 5 pracovných dní.</p>

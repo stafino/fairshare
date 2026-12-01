@@ -137,6 +137,15 @@
   </main>
 
   <script>
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#x27;');
+    }
+
     async function init() {
       const params = new URLSearchParams(location.search);
       const sessionId = params.get('session_id');
@@ -163,26 +172,27 @@
     }
 
     function renderSuccess({ items, customerName, pickup }, card) {
+      const sessionId = new URLSearchParams(location.search).get('session_id');
       const digitalItems = items.filter(i => i.fmt === 'Digitálna');
       const physicalItems = items.filter(i => i.fmt === 'Tlačená');
 
       let html = `
         <div class="status-icon" aria-hidden="true">✓</div>
         <h1 class="card-title">Platba prebehla úspešne</h1>
-        <p class="card-body">Ďakujeme, ${customerName}! Potvrdenie sme odoslali na váš e-mail.</p>
+        <p class="card-body">Ďakujeme, ${esc(customerName)}! Potvrdenie sme odoslali na váš e-mail.</p>
       `;
 
       if (digitalItems.length) {
         html += `<div class="book-list" id="book-list">`;
         digitalItems.forEach(item => {
-          const slug = encodeURIComponent(item.book);
+          const href = `/api/download?session_id=${encodeURIComponent(sessionId)}&book=${encodeURIComponent(item.book)}`;
           html += `
             <div class="book-item">
               <div>
-                <div class="book-item-name">${item.book}</div>
+                <div class="book-item-name">${esc(item.book)}</div>
                 <div class="book-item-fmt">Digitálna verzia</div>
               </div>
-              <a class="btn-download" href="/api/download?session_id=${encodeURIComponent(new URLSearchParams(location.search).get('session_id'))}&book=${slug}" download>
+              <a class="btn-download" href="${esc(href)}" download>
                 <svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="7.5" y1="1" x2="7.5" y2="10"/>
                   <polyline points="4,7 7.5,10.5 11,7"/>
@@ -196,11 +206,12 @@
       }
 
       if (physicalItems.length && pickup) {
-        const bookNames = physicalItems.map(i => i.book).join(', ');
+        const bookNames = physicalItems.map(i => esc(i.book)).join(', ');
         html += `
           <div class="physical-notice">
             <strong>Tlačené knihy:</strong> ${bookNames}<br>
-            Doručíme na výdajné miesto <strong>${pickup.name}</strong>, ${pickup.street}, ${pickup.city} do 5 pracovných dní.
+            Doručíme na výdajné miesto <strong>${esc(pickup.name)}</strong>,
+            ${esc(pickup.street)}, ${esc(pickup.city)} do 5 pracovných dní.
           </div>`;
       }
 
@@ -212,7 +223,7 @@
       card.innerHTML = `
         <div class="error-state">
           <h1 class="card-title">Nastala chyba</h1>
-          <p class="card-body">${message}</p>
+          <p class="card-body">${esc(message)}</p>
           <a href="/" class="btn-home">← Späť na Fairshare</a>
         </div>`;
     }
