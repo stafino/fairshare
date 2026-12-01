@@ -93,9 +93,9 @@
     /* ── Hero ────────────────────────────────────────────── */
     .hero {
       position: relative;
-      min-height: 100svh;
+      min-height: clamp(560px, 88svh, 820px);
       display: flex; align-items: center;
-      padding: clamp(100px, 14vh, 140px) var(--edge) clamp(60px, 8vh, 100px);
+      padding: clamp(80px, 10vh, 120px) var(--edge) clamp(44px, 6vh, 72px);
       overflow: hidden;
     }
     .hero-content {
@@ -143,9 +143,9 @@
 
     /* ── Section base ────────────────────────────────────── */
     .section {
-      padding: clamp(60px, 8vw, 96px) var(--edge);
+      padding: clamp(40px, 5vw, 72px) var(--edge);
     }
-    .section-header { margin-bottom: clamp(36px, 5vw, 56px); }
+    .section-header { margin-bottom: clamp(24px, 3.5vw, 40px); }
     .section-heading {
       font-family: var(--serif); font-weight: 400;
       font-size: clamp(1.75rem, 3vw, 2.5rem);
@@ -159,7 +159,7 @@
     /* ── Books ───────────────────────────────────────────── */
     .books { background: var(--surface); }
 
-    .book-series { margin-bottom: clamp(48px, 6vw, 72px); }
+    .book-series { margin-bottom: clamp(32px, 4vw, 52px); }
     .book-series:last-child { margin-bottom: 0; }
 
     .series-label {
@@ -171,7 +171,7 @@
 
     .book-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: var(--gap);
     }
 
@@ -317,20 +317,52 @@
       border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    /* ── Responsive ──────────────────────────────────────── */
-    @media (max-width: 860px) {
-      .hero-visual {
-        width: 100vw; right: 0;
-        opacity: 0.18; z-index: 1;
-      }
-      .hero-content { max-width: 100%; }
-      .hero-body { max-width: 100%; }
+    /* ── Mobile nav ──────────────────────────────────────── */
+    .nav-toggle {
+      display: none;
+      flex-direction: column; justify-content: center;
+      gap: 5px; width: 36px; height: 36px;
+      background: none; border: none; cursor: pointer; padding: 4px;
     }
-    @media (max-width: 600px) {
-      .nav-links { display: none; }
+    .nav-toggle span {
+      display: block; width: 22px; height: 2px;
+      background: var(--cobalt); border-radius: 2px;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 1000px) {
+      .book-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .hero-visual { width: 90vw; right: -10vw; opacity: 0.2; z-index: 1; }
+      .hero-content { max-width: 100%; }
+      .book-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none; flex-direction: column; align-items: flex-start;
+        position: fixed; inset: 60px 0 auto 0;
+        background: rgba(255,255,255,0.97);
+        backdrop-filter: blur(14px);
+        padding: 16px var(--edge) 24px;
+        border-bottom: 1px solid var(--border);
+        gap: 0;
+      }
+      .nav-links.is-open { display: flex; }
+      .nav-links a { padding: 12px 0; font-size: 1.0625rem; width: 100%; border-bottom: 1px solid var(--border); }
+      .nav-links li:last-child a { border-bottom: none; }
+      .nav-toggle { display: flex; }
+      .hero-visual { display: none; }
       .book-grid { grid-template-columns: repeat(2, 1fr); }
       .how-steps { grid-template-columns: 1fr; }
-      .hero-visual { display: none; }
+      .footer-inner { flex-direction: column; gap: 24px; }
+    }
+    @media (max-width: 380px) {
+      .book-grid { grid-template-columns: 1fr; }
     }
 
     /* ── Reduced motion ──────────────────────────────────── */
@@ -359,11 +391,14 @@
       </svg>
       Fairshare
     </a>
-    <ul class="nav-links">
+    <ul class="nav-links" id="nav-links">
       <li><a href="#knihy">Knihy</a></li>
       <li><a href="#ako-objednat">Ako objednať</a></li>
       <li><a href="#kontakt">Kontakt</a></li>
     </ul>
+    <button class="nav-toggle" aria-controls="nav-links" aria-expanded="false" aria-label="Otvoriť menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
 
   <main id="main">
@@ -678,5 +713,21 @@
     <p class="footer-legal">© 2024 Fairshare. Beáta Dyballa. Všetky práva vyhradené.</p>
   </footer>
 
+  <script>
+    // ── Mobile nav toggle ───────────────────────────────
+    const toggle = document.querySelector('.nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      navLinks.classList.toggle('is-open', !open);
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded', 'false');
+        navLinks.classList.remove('is-open');
+      });
+    });
+  </script>
 </body>
 </html>
