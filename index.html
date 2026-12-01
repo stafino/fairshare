@@ -137,8 +137,20 @@
       pointer-events: none;
       display: flex; align-items: center;
     }
-    .hero-visual svg {
-      width: 100%; height: 100%;
+    .hero-visual svg { width: 100%; height: 100%; }
+
+    /* Circular stamp (from book covers) */
+    .hero-stamp {
+      position: absolute; bottom: 36px; right: var(--edge);
+      z-index: 2; pointer-events: none;
+      width: 112px; height: 112px;
+    }
+
+    /* Pink hook banner (from book covers) */
+    .hero-banner {
+      position: absolute; top: 92px; right: min(44vw, 480px);
+      z-index: 3; pointer-events: none;
+      width: 140px; height: 140px; opacity: 0.92;
     }
 
     /* ── Section base ────────────────────────────────────── */
@@ -337,10 +349,19 @@
     @media (max-width: 1000px) {
       .book-grid { grid-template-columns: repeat(4, 1fr); }
     }
+    /* ── Decorative series divider ──────────────────────── */
+    .series-divider {
+      display: flex; align-items: center;
+      margin: clamp(24px, 3vw, 36px) 0;
+      gap: 16px; color: var(--ink-muted); opacity: 0.4;
+    }
+    .series-divider svg { flex-shrink: 0; }
+
     @media (max-width: 860px) {
       .hero-visual { width: 90vw; right: -10vw; opacity: 0.2; z-index: 1; }
       .hero-content { max-width: 100%; }
       .book-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-banner { display: none; }
     }
     @media (max-width: 640px) {
       .nav-links {
@@ -357,6 +378,7 @@
       .nav-links li:last-child a { border-bottom: none; }
       .nav-toggle { display: flex; }
       .hero-visual { display: none; }
+      .hero-stamp { display: none; }
       .book-grid { grid-template-columns: repeat(2, 1fr); }
       .how-steps { grid-template-columns: 1fr; }
       .footer-inner { flex-direction: column; gap: 24px; }
@@ -423,37 +445,45 @@
       <div class="hero-visual" aria-hidden="true">
         <svg viewBox="0 0 680 820" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
           <!-- Main cobalt blob -->
-          <path d="
-            M 340 52
-            C 450 28, 610 108, 645 248
-            C 680 388, 618 514, 505 592
-            C 392 670, 230 674, 134 596
-            C 38 518, 22 382, 62 262
-            C 102 142, 198 68, 320 52
-            C 326 51, 333 51, 340 52 Z
-          " fill="#1D2089"/>
+          <path d="M 340 52 C 450 28, 610 108, 645 248 C 680 388, 618 514, 505 592 C 392 670, 230 674, 134 596 C 38 518, 22 382, 62 262 C 102 142, 198 68, 320 52 C 326 51, 333 51, 340 52 Z" fill="#1D2089"/>
           <!-- Sky blue secondary blob -->
-          <path d="
-            M 490 215
-            C 562 200, 622 254, 630 334
-            C 638 414, 578 470, 500 476
-            C 422 482, 360 428, 354 350
-            C 348 272, 400 226, 468 215
-            C 475 213, 483 214, 490 215 Z
-          " fill="#A8D4E6"/>
+          <path d="M 490 215 C 562 200, 622 254, 630 334 C 638 414, 578 470, 500 476 C 422 482, 360 428, 354 350 C 348 272, 400 226, 468 215 C 475 213, 483 214, 490 215 Z" fill="#A8D4E6"/>
           <!-- Gold accent dot -->
           <circle cx="302" cy="162" r="24" fill="#E9A020"/>
           <!-- Coral small blob accent -->
-          <path d="
-            M 172 494
-            C 192 476, 224 480, 234 504
-            C 244 528, 224 552, 200 546
-            C 176 540, 162 512, 172 494 Z
-          " fill="#D45F7A" opacity="0.75"/>
-          <!-- Red dot line (dotted path trace — decorative, matches books) -->
+          <path d="M 172 494 C 192 476, 224 480, 234 504 C 244 528, 224 552, 200 546 C 176 540, 162 512, 172 494 Z" fill="#D45F7A" opacity="0.75"/>
+          <!-- Dotted path trace — decorative, from book interior design -->
           <path d="M 220 180 Q 310 140 400 180 Q 490 220 540 310" stroke="#E9A020" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.4"/>
+          <!-- Second dotted trace running along lower blob -->
+          <path d="M 148 580 Q 240 640 360 638 Q 470 636 544 572" stroke="#A8D4E6" stroke-width="1.5" stroke-dasharray="3 7" fill="none" opacity="0.5"/>
         </svg>
       </div>
+
+      <!-- Circular text stamp — echoes the book cover badge -->
+      <div class="hero-stamp" aria-hidden="true">
+        <svg viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="stamp-path" d="M 56 7 A 49 49 0 1 1 55.9999 7"/>
+          </defs>
+          <circle cx="56" cy="56" r="50" stroke="#1D2089" stroke-width="1.5" fill="none" opacity="0.5"/>
+          <circle cx="56" cy="56" r="43" stroke="#1D2089" stroke-width="0.5" stroke-dasharray="2 4" fill="none" opacity="0.3"/>
+          <text font-size="8.2" fill="#1D2089" font-family="'DM Sans', system-ui, sans-serif" font-weight="500" letter-spacing="1.9" opacity="0.8">
+            <textPath href="#stamp-path">Hravo  ·  Rozumne  ·  Pre&nbsp;deti  ·  Fairshare  ·</textPath>
+          </text>
+          <circle cx="56" cy="56" r="10" fill="var(--gold)" opacity="0.35"/>
+          <circle cx="56" cy="56" r="4" fill="var(--cobalt)" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <!-- Coral hook accent — organic curve from the book covers -->
+      <div class="hero-banner" aria-hidden="true">
+        <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 128 12 C 90 18, 24 56, 12 128" stroke="#D45F7A" stroke-width="26" stroke-linecap="round" fill="none" opacity="0.12"/>
+          <path d="M 128 12 C 90 18, 24 56, 12 128" stroke="#D45F7A" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+          <circle cx="128" cy="12" r="6" fill="#D45F7A" opacity="0.6"/>
+        </svg>
+      </div>
+
     </section>
 
     <!-- ─── Books ──────────────────────────────────────────── -->
@@ -561,6 +591,14 @@
           </article>
 
         </div>
+      </div>
+
+      <!-- Decorative series divider — dotted wave echoing book interior lines -->
+      <div class="series-divider" aria-hidden="true">
+        <svg width="280" height="20" viewBox="0 0 280 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 0 10 Q 35 2, 70 10 Q 105 18, 140 10 Q 175 2, 210 10 Q 245 18, 280 10" stroke="#1D2089" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>
+          <circle cx="140" cy="10" r="4" fill="#E9A020"/>
+        </svg>
       </div>
 
       <!-- Games series -->
