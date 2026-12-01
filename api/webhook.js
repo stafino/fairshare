@@ -2,6 +2,8 @@ const Stripe = require('stripe');
 const { Resend } = require('resend');
 const soap = require('./lib/packeta-soap');
 
+module.exports.config = { api: { bodyParser: false } };
+
 // Collect raw body chunks (bodyParser is disabled so Stripe can verify signature)
 function getRawBody(req) {
   return new Promise((resolve, reject) => {
